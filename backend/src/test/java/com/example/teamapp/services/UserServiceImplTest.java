@@ -12,12 +12,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.example.teamapp.util.TestDataUtil.createPageable;
 import static com.example.teamapp.util.TestDataUtil.createTestUser;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -91,16 +95,18 @@ public class UserServiceImplTest {
     void getAllUsers_ShouldReturnListOfUsers() {
         User testUser1 = createTestUser();
         User testUser2 = createTestUser("test2@example.com", "testUser2");
+        Pageable pageable = createPageable();
         List<User> listOfUsers = List.of(testUser2, testUser1);
+        Page<User> pageOfUsers = new PageImpl<>(listOfUsers, pageable, 2);
 
-        when(userRepository.findAll()).thenReturn(listOfUsers);
+        when(userRepository.findAll(pageable)).thenReturn(pageOfUsers);
 
-        List<User> result = userService.getAllUsers();
+        Page<User> result = userService.getAllUsers(pageable);
 
-        assertEquals(result.size(), listOfUsers.size());
-        assertEquals(result, listOfUsers);
+        assertEquals(result.getTotalElements(), pageOfUsers.getTotalElements());
+        assertEquals(result.getContent(), pageOfUsers.getContent());
 
-        verify(userRepository, times(1)).findAll();
+        verify(userRepository, times(1)).findAll(pageable);
     }
 
     @Test

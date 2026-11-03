@@ -7,11 +7,12 @@ import com.example.teamapp.user.domain.entity.User;
 import com.example.teamapp.user.services.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -30,10 +31,16 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<UserDto>> getAllUsers() {
-        List<User> listOfUsers = userService.getAllUsers();
-        List<UserDto> listOfUsersDtos = userMapper.toDtoList(listOfUsers);
+    public ResponseEntity<Page<UserDto>> getAllUsers(Pageable pageable) {
+        Page<User> listOfUsers = userService.getAllUsers(pageable);
+        Page<UserDto> listOfUsersDtos = userMapper.toDto(listOfUsers);
         return new ResponseEntity<>(listOfUsersDtos, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/total")
+    public ResponseEntity<Long> getTotalNumberOfUsers() {
+        long totalNumberOfUsers = userService.getTotalNumberOfUsers();
+        return new ResponseEntity<>(totalNumberOfUsers, HttpStatus.OK);
     }
 
     @GetMapping(path = "/{userid}")

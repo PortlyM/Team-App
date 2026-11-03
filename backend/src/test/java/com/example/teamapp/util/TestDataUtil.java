@@ -8,6 +8,8 @@ import com.example.teamapp.tasks.domain.enitities.TodoList;
 import com.example.teamapp.teams.domain.entity.Team;
 import com.example.teamapp.user.domain.dtos.RegisterUserRequest;
 import com.example.teamapp.user.domain.entity.User;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -178,5 +180,16 @@ public class TestDataUtil {
                 .status(status)
                 .todoListId(listId)
                 .build();
+    }
+
+    // --- PAGINATION UTIL ---
+
+    //Pageable util
+    public static Pageable createPageable(int start, int end) {
+        return PageRequest.of(start, end);
+    }
+
+    public static Pageable createPageable() {
+        return createPageable(0, 100);
     }
 }
