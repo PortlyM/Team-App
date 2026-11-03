@@ -10,6 +10,8 @@ import com.example.teamapp.user.domain.dtos.UserDto;
 import com.example.teamapp.user.domain.entity.User;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -36,9 +38,9 @@ public class TeamController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TeamDto>> getAllTeams() {
-        List<Team> listOfEntityTeams = teamService.getAllTeams();
-        List<TeamDto> mappedEntityTeamsList = teamMapper.toDtoList(listOfEntityTeams);
+    public ResponseEntity<Page<TeamDto>> getAllTeams(Pageable pageable) {
+        Page<Team> listOfEntityTeams = teamService.getAllTeams(pageable);
+        Page<TeamDto> mappedEntityTeamsList = teamMapper.toDto(listOfEntityTeams);
         return new ResponseEntity<>(mappedEntityTeamsList, HttpStatus.OK);
     }
 

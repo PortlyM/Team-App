@@ -12,14 +12,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.example.teamapp.util.TestDataUtil.createTestTeam;
-import static com.example.teamapp.util.TestDataUtil.createTestUser;
+import static com.example.teamapp.util.TestDataUtil.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
@@ -73,15 +75,17 @@ public class TeamServiceImplTest {
         User user = createTestUser();
         Team testTeam = createTestTeam(user);
         Team testTeam2 = createTestTeam(user);
+        Pageable pageable = createPageable();
         List<Team> listOfTeams = List.of(testTeam, testTeam2);
+        Page<Team> pageOfTeams = new PageImpl<>(listOfTeams, pageable, 2);
 
-        when(teamRepository.findAll()).thenReturn(listOfTeams);
+        when(teamRepository.findAll(pageable)).thenReturn(pageOfTeams);
 
-        List<Team> result = teamService.getAllTeams();
+        Page<Team> result = teamService.getAllTeams(pageable);
 
-        assertEquals(result, listOfTeams);
+        assertEquals(result.getContent(), listOfTeams);
 
-        verify(teamRepository, times(1)).findAll();
+        verify(teamRepository, times(1)).findAll(pageable);
     }
 
     @Test

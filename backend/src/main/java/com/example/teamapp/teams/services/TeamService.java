@@ -2,13 +2,15 @@ package com.example.teamapp.teams.services;
 
 import com.example.teamapp.teams.domain.entity.Team;
 import com.example.teamapp.user.domain.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
 
 public interface TeamService {
     Team saveTeam(Team team);
-    List<Team> getAllTeams();
+    Page<Team> getAllTeams(Pageable pageable);
     Team getTeamById(UUID teamId);
     void deleteTeamById(UUID teamId);
 

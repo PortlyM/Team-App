@@ -73,9 +73,9 @@ public class TeamControllerIntegrationTests {
                 .contentType(MediaType.APPLICATION_JSON)
         )
                 .andExpect(status().isOk())
-                .andExpect((ResultMatcher) jsonPath("$", hasSize(2)))
-                .andExpect((ResultMatcher) jsonPath("$[0].name", is(testTeam1.getName())))
-                .andExpect((ResultMatcher) jsonPath("$[1].name", is(testTeam2.getName())));
+                .andExpect((ResultMatcher) jsonPath("$.content", hasSize(2)))
+                .andExpect((ResultMatcher) jsonPath("$.content[0].name", is(testTeam1.getName())))
+                .andExpect((ResultMatcher) jsonPath("$.content[1].name", is(testTeam2.getName())));
     }
 
     @Test
