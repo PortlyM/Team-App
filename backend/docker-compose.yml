@@ -5,7 +5,7 @@ services:
     image: postgres
     ports:
       - "5432:5432"
-    restart: always
+    restart: "no"
     environment:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: postgres_teamapp

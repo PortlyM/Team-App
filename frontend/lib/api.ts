@@ -29,6 +29,50 @@ export interface TeamDto {
     members: UserDto[];
 }
 
+export interface PaginatedResponse<T> {
+    content: T[];
+    totalElements: number;
+    totalPages: number;
+    page: number;
+    size: number;
+    first: boolean;
+    last: boolean;
+}
+
+interface RawSpringPage<T> {
+    content?: T[];
+    totalElements?: number;
+    totalPages?: number;
+    number?: number;
+    size?: number;
+    first?: boolean;
+    last?: boolean;
+    page?: {
+        size?: number;
+        number?: number;
+        totalElements?: number;
+        totalPages?: number;
+    };
+}
+
+function normalizePageResponse<T>(raw: RawSpringPage<T>, fallbackPage: number, fallbackSize: number): PaginatedResponse<T> {
+    const content = Array.isArray(raw.content) ? raw.content : [];
+    const page = raw.page?.number ?? raw.number ?? fallbackPage;
+    const size = raw.page?.size ?? raw.size ?? fallbackSize;
+    const totalElements = raw.page?.totalElements ?? raw.totalElements ?? content.length;
+    const totalPages = raw.page?.totalPages ?? raw.totalPages ?? (size > 0 ? Math.max(1, Math.ceil(totalElements / size)) : 1);
+
+    return {
+        content,
+        totalElements,
+        totalPages,
+        page,
+        size,
+        first: raw.first ?? page <= 0,
+        last: raw.last ?? page >= Math.max(0, totalPages - 1),
+    };
+}
+
 const getApiUrl = () => process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
 
 async function refreshAccessToken(refreshToken: string) {
@@ -99,7 +143,7 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}) {
                 ...options,
                 headers: newHeaders,
             });
-        } catch (error) {
+        } catch {
             // Refresh failed, redirect to login
             cookieStore.delete('session_token');
             cookieStore.delete('refresh_token');
@@ -113,10 +157,15 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}) {
 
 // API Functions
 
-export async function getAllTeams(): Promise<TeamDto[]> {
-    const res = await fetchWithAuth('/teams');
+export async function getAllTeams(page = 0, size = 9): Promise<PaginatedResponse<TeamDto>> {
+    const params = new URLSearchParams({
+        page: String(Math.max(0, page)),
+        size: String(Math.max(1, size)),
+    });
+    const res = await fetchWithAuth(`/teams?${params.toString()}`);
     if (!res.ok) throw new Error('Failed to fetch teams');
-    return res.json();
+    const data: RawSpringPage<TeamDto> = await res.json();
+    return normalizePageResponse(data, page, size);
 }
 
 export async function getTeamById(id: string): Promise<TeamDto> {
@@ -191,9 +240,20 @@ export async function createTeam(name: string): Promise<TeamDto> {
     return res.json();
 }
 
-export async function getAllUsers(): Promise<UserDto[]> {
-    const res = await fetchWithAuth('/users');
+export async function getAllUsers(page = 0, size = 20): Promise<PaginatedResponse<UserDto>> {
+    const params = new URLSearchParams({
+        page: String(Math.max(0, page)),
+        size: String(Math.max(1, size)),
+    });
+    const res = await fetchWithAuth(`/users?${params.toString()}`);
     if (!res.ok) throw new Error('Failed to fetch users');
+    const data: RawSpringPage<UserDto> = await res.json();
+    return normalizePageResponse(data, page, size);
+}
+
+export async function getTotalUsersCount(): Promise<number> {
+    const res = await fetchWithAuth('/users/total');
+    if (!res.ok) throw new Error('Failed to fetch total users count');
     return res.json();
 }
 

@@ -1,20 +1,30 @@
-import { getAllTeams, getAllUsers, getUserId, getUser } from "@/lib/api";
+import { getAllTeams, getTotalUsersCount, getUserId, getUser } from "@/lib/api";
 
 export default async function DashboardPage() {
     const userId = await getUserId();
     if (!userId) return null;
 
-    const [user, users, teams] = await Promise.all([
+    const [user, totalUsers, firstTeamsPage] = await Promise.all([
         getUser(userId),
-        getAllUsers(),
-        getAllTeams()
+        getTotalUsersCount(),
+        getAllTeams(0, 100),
     ]);
 
-    const totalUsers = users.length;
-    const totalTeams = teams.length;
-    
-    // Sum all lists from all teams
-    const totalLists = teams.reduce((acc, team) => acc + team.todoLists.length, 0);
+    const remainingTeamPages = firstTeamsPage.totalPages > 1
+        ? await Promise.all(
+            Array.from({ length: firstTeamsPage.totalPages - 1 }, (_, index) =>
+                getAllTeams(index + 1, 100)
+            )
+        )
+        : [];
+
+    const allTeams = [
+        ...firstTeamsPage.content,
+        ...remainingTeamPages.flatMap(page => page.content),
+    ];
+
+    const totalTeams = firstTeamsPage.totalElements;
+    const totalLists = allTeams.reduce((acc, team) => acc + team.todoLists.length, 0);
 
     return (
         <div className="h-full flex flex-col items-center justify-center bg-gray-50 p-8">
@@ -22,7 +32,7 @@ export default async function DashboardPage() {
                 <h1 className="text-4xl font-extrabold text-gray-900 mb-2">
                     Welcome, {user.name}!
                 </h1>
-                <p className="text-gray-500 mb-10 text-lg">Here's a quick overview of the application</p>
+                <p className="text-gray-500 mb-10 text-lg">Here&apos;s a quick overview of the application</p>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="bg-blue-50 rounded-xl p-6 border border-blue-100 flex flex-col items-center justify-center">

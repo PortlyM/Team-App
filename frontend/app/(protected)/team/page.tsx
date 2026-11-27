@@ -1,10 +1,30 @@
 import { getAllTeams, getUserId } from "@/lib/api";
+import Pagination from "@/components/Pagination";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { joinTeamAction, leaveTeamAction, createTeamAction } from "./actions";
 
-export default async function TeamsPage() {
-    const teams = await getAllTeams();
-    const userId = await getUserId();
+const PAGE_SIZE = 9;
+
+export default async function TeamsPage({
+    searchParams,
+}: {
+    searchParams?: Promise<{ page?: string }>;
+}) {
+    const resolvedParams = searchParams ? await searchParams : {};
+    const parsedPage = Number.parseInt(resolvedParams.page ?? "1", 10);
+    const requestedPage = Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage;
+
+    const [teamsPage, userId] = await Promise.all([
+        getAllTeams(requestedPage - 1, PAGE_SIZE),
+        getUserId(),
+    ]);
+
+    if (teamsPage.totalPages > 0 && requestedPage > teamsPage.totalPages) {
+        redirect(`/team?page=${teamsPage.totalPages}`);
+    }
+
+    const teams = teamsPage.content;
 
     return (
         <div className="p-8">
@@ -59,6 +79,15 @@ export default async function TeamsPage() {
                     No teams available yet.
                 </div>
             )}
+
+            <Pagination
+                currentPage={teamsPage.page + 1}
+                totalPages={teamsPage.totalPages}
+                totalElements={teamsPage.totalElements}
+                pageSize={teamsPage.size}
+                basePath="/team"
+                itemLabel="teams"
+            />
         </div>
     );
 }
