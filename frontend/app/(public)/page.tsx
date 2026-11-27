@@ -1,7 +1,13 @@
 import Logo from "@/components/Logo";
 import Link from "next/link";
+import { cookies } from "next/headers";
 
-export default function Home() {
+export default async function Home() {
+  const cookieStore = await cookies();
+  const isLoggedIn = Boolean(
+    cookieStore.get("session_token")?.value || cookieStore.get("refresh_token")?.value
+  );
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Navbar */}
@@ -12,18 +18,29 @@ export default function Home() {
 
           {/* Right: Auth Buttons */}
           <div className="flex items-center gap-6">
-            <Link 
-              href="/login" 
-              className="text-sm font-medium hover:text-gray-500 transition-colors"
-            >
-              Log in
-            </Link>
-            <Link 
-              href="/register" 
-              className="px-5 py-2.5 bg-foreground text-background rounded-full text-sm font-medium hover:scale-105 transition-transform shadow-sm"
-            >
-              Sign up for free
-            </Link>
+            {isLoggedIn ? (
+              <Link
+                href="/dashboard"
+                className="px-5 py-2.5 bg-blue-600 text-white rounded-full text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link 
+                  href="/login" 
+                  className="text-sm font-medium hover:text-gray-500 transition-colors"
+                >
+                  Log in
+                </Link>
+                <Link 
+                  href="/register" 
+                  className="px-5 py-2.5 bg-foreground text-background rounded-full text-sm font-medium hover:scale-105 transition-transform shadow-sm"
+                >
+                  Sign up for free
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       </header>
@@ -51,10 +68,10 @@ export default function Home() {
 
         <div className="mt-10 flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
           <Link 
-            href="/register" 
+            href={isLoggedIn ? "/dashboard" : "/register"} 
             className="px-8 py-4 bg-blue-600 text-white rounded-full text-base font-semibold hover:bg-blue-700 transition-colors shadow-lg hover:shadow-blue-500/30"
           >
-            Get started for free
+            {isLoggedIn ? "Go to Dashboard" : "Get started for free"}
           </Link>
         </div>
       </main>
