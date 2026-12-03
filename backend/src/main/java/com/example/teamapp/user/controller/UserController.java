@@ -25,16 +25,14 @@ public class UserController {
 
     @PostMapping(path = "/register")
     public ResponseEntity<UserDto> registerUser(@Valid @RequestBody RegisterUserRequest registerUserRequest) {
-        User createdUser = userService.registerUser(registerUserRequest);
-        UserDto savedUser = userMapper.toDto(createdUser);
-        return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
+        UserDto createdUser = userService.registerUser(registerUserRequest);
+        return new ResponseEntity<>(createdUser, HttpStatus.CREATED);
     }
 
     @GetMapping
     public ResponseEntity<Page<UserDto>> getAllUsers(Pageable pageable) {
-        Page<User> listOfUsers = userService.getAllUsers(pageable);
-        Page<UserDto> listOfUsersDtos = userMapper.toDto(listOfUsers);
-        return new ResponseEntity<>(listOfUsersDtos, HttpStatus.OK);
+        Page<UserDto> listOfUsers = userService.getAllUsers(pageable);
+        return new ResponseEntity<>(listOfUsers, HttpStatus.OK);
     }
 
     @GetMapping(path = "/total")
@@ -45,9 +43,8 @@ public class UserController {
 
     @GetMapping(path = "/{userid}")
     public ResponseEntity<UserDto> getUser(@PathVariable UUID userid) {
-        User user = userService.getUser(userid);
-        UserDto mappedUser = userMapper.toDto(user);
-        return new ResponseEntity<>(mappedUser, HttpStatus.OK);
+        UserDto user = userService.getUser(userid);
+        return new ResponseEntity<>(user, HttpStatus.OK);
     }
 
     @DeleteMapping(path = "/{userid}")

@@ -7,6 +7,7 @@ import com.example.teamapp.tasks.domain.enitities.Task;
 import com.example.teamapp.tasks.domain.enitities.TodoList;
 import com.example.teamapp.teams.domain.entity.Team;
 import com.example.teamapp.user.domain.dtos.RegisterUserRequest;
+import com.example.teamapp.user.domain.dtos.UserDto;
 import com.example.teamapp.user.domain.entity.User;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -44,6 +45,23 @@ public class TestDataUtil {
                 .createdAt(LocalDateTime.now())
                 .teamOwner(new ArrayList<>())
                 .teamMember(new ArrayList<>())
+                .build();
+    }
+
+    //UserDto
+    public static UserDto createTestUserDto() {
+        return createTestUserDto("test@example.com", "Test User");
+    }
+
+    public static UserDto createTestUserDto(String email, String name) {
+        return createTestUserDto(UUID.randomUUID(), email, name);
+    }
+
+    public static UserDto createTestUserDto(UUID id, String email, String name) {
+        return UserDto.builder()
+                .id(id)
+                .email(email)
+                .name(name)
                 .build();
     }
 

@@ -2,6 +2,7 @@ package com.example.teamapp.services;
 
 import com.example.teamapp.user.domain.UserMapper;
 import com.example.teamapp.user.domain.dtos.RegisterUserRequest;
+import com.example.teamapp.user.domain.dtos.UserDto;
 import com.example.teamapp.user.domain.entity.User;
 import com.example.teamapp.user.repository.UserRepository;
 import com.example.teamapp.user.services.impl.UserServiceImpl;
@@ -21,8 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.example.teamapp.util.TestDataUtil.createPageable;
-import static com.example.teamapp.util.TestDataUtil.createTestUser;
+import static com.example.teamapp.util.TestDataUtil.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -49,21 +49,23 @@ public class UserServiceImplTest {
         registerUserRequest.setPassword("testpassword");
 
         User mappedUser = createTestUser();
+        UserDto mappedEntity = createTestUserDto();
 
         User savedUser = createTestUser("test@example.com", "Test User");
         savedUser.setPassword("encodedPassword");
+        savedUser.setId(mappedEntity.getId() );
 
         when(userMapper.toEntity(registerUserRequest)).thenReturn(mappedUser);
         when(passwordEncoder.encode("testpassword")).thenReturn("encodedPassword");
         when(userRepository.existsByEmail("test@example.com")).thenReturn(false);
         when(userRepository.save(mappedUser)).thenReturn(savedUser);
+        when(userMapper.toDto(savedUser)).thenReturn(mappedEntity);
 
-        User result = userService.registerUser(registerUserRequest);
+        UserDto result = userService.registerUser(registerUserRequest);
 
         assertNotNull(result);
         assertEquals(result.getId(), savedUser.getId());
         assertEquals(result.getName(), savedUser.getName());
-        assertEquals(result.getPassword(), savedUser.getPassword());
 
         verify(userRepository, times(1)).existsByEmail("test@example.com");
         verify(userRepository, times(1)).save(mappedUser);
@@ -77,10 +79,13 @@ public class UserServiceImplTest {
         registerUserRequest.setPassword("testpassword");
 
         User mappedUser = createTestUser();
+        UserDto mappedUserDto = createTestUserDto();
+        mappedUserDto.setId(mappedUser.getId());
 
         when(userMapper.toEntity(registerUserRequest)).thenReturn(mappedUser);
         when(passwordEncoder.encode("testpassword")).thenReturn("encodedPassword");
         when(userRepository.existsByEmail("test@example.com")).thenReturn(true);
+        when(userMapper.toDto(mappedUser)).thenReturn(mappedUserDto);
 
         EntityExistsException exception = assertThrows(
                 EntityExistsException.class,
@@ -95,32 +100,41 @@ public class UserServiceImplTest {
     void getAllUsers_ShouldReturnListOfUsers() {
         User testUser1 = createTestUser();
         User testUser2 = createTestUser("test2@example.com", "testUser2");
+        UserDto testUserDto1 = createTestUserDto();
+        UserDto testUserDto2 = createTestUserDto("test2@example.com", "testUser2");
+
         Pageable pageable = createPageable();
+
         List<User> listOfUsers = List.of(testUser2, testUser1);
         Page<User> pageOfUsers = new PageImpl<>(listOfUsers, pageable, 2);
+        List<UserDto> listOfUsersDto = List.of(testUserDto2, testUserDto1);
+        Page<UserDto> expectedPageOfUsers = new PageImpl<>(listOfUsersDto, pageable, 2);
 
         when(userRepository.findAll(pageable)).thenReturn(pageOfUsers);
+        when(userMapper.toDto(pageOfUsers)).thenReturn(expectedPageOfUsers);
 
-        Page<User> result = userService.getAllUsers(pageable);
+        Page<UserDto> result = userService.getAllUsers(pageable);
 
-        assertEquals(result.getTotalElements(), pageOfUsers.getTotalElements());
-        assertEquals(result.getContent(), pageOfUsers.getContent());
+        assertEquals(result.getTotalElements(), expectedPageOfUsers.getTotalElements());
+        assertEquals(result.getContent(), expectedPageOfUsers.getContent());
 
         verify(userRepository, times(1)).findAll(pageable);
     }
 
     @Test
     void getUser_ShouldReturnUser_WhenUserExists() {
-        User returneduser = createTestUser();
+        User user = createTestUser();
+        UserDto returnedUser = createTestUserDto();
 
-        when(userRepository.findById(returneduser.getId())).thenReturn(Optional.of(returneduser));
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userMapper.toDto(user)).thenReturn(returnedUser);
 
-        User result = userService.getUser(returneduser.getId());
+        UserDto result = userService.getUser(user.getId());
 
-        assertEquals(result.getEmail(), returneduser.getEmail());
-        assertEquals(result.getPassword(), returneduser.getPassword());
+        assertEquals(result.getEmail(), returnedUser.getEmail());
+        assertEquals(result.getName(), returnedUser.getName());
 
-        verify(userRepository, times(1)).findById(returneduser.getId());
+        verify(userRepository, times(1)).findById(user.getId());
     }
 
     @Test
