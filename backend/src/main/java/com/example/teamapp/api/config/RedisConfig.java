@@ -14,7 +14,6 @@ import java.time.Duration;
 
 @Configuration
 @EnableCaching
-@Profile("!test") //CHANGE ITTTTTTT
 public class RedisConfig {
 
     @Value("${redis.duration-of-minutes}")

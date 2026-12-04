@@ -85,7 +85,6 @@ public class UserServiceImplTest {
         when(userMapper.toEntity(registerUserRequest)).thenReturn(mappedUser);
         when(passwordEncoder.encode("testpassword")).thenReturn("encodedPassword");
         when(userRepository.existsByEmail("test@example.com")).thenReturn(true);
-        when(userMapper.toDto(mappedUser)).thenReturn(mappedUserDto);
 
         EntityExistsException exception = assertThrows(
                 EntityExistsException.class,
