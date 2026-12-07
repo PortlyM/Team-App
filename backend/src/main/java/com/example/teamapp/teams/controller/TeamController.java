@@ -32,23 +32,20 @@ public class TeamController {
     @PostMapping
     public ResponseEntity<TeamDto> createTeam(@Valid @RequestBody CreateTeamRequest createTeamRequest) {
         Team mappedTeamRequest = teamMapper.toEntity(createTeamRequest);
-        Team savedTeam = teamService.saveTeam(mappedTeamRequest);
-        TeamDto savedTeamDto = teamMapper.toDto(savedTeam);
-        return new ResponseEntity<>(savedTeamDto, HttpStatus.CREATED);
+        TeamDto savedTeam = teamService.saveTeam(mappedTeamRequest);
+        return new ResponseEntity<>(savedTeam, HttpStatus.CREATED);
     }
 
     @GetMapping
     public ResponseEntity<Page<TeamDto>> getAllTeams(Pageable pageable) {
-        Page<Team> listOfEntityTeams = teamService.getAllTeams(pageable);
-        Page<TeamDto> mappedEntityTeamsList = teamMapper.toDto(listOfEntityTeams);
-        return new ResponseEntity<>(mappedEntityTeamsList, HttpStatus.OK);
+        Page<TeamDto> listOfEntityTeams = teamService.getAllTeams(pageable);
+        return new ResponseEntity<>(listOfEntityTeams, HttpStatus.OK);
     }
 
     @GetMapping(path = "/{id}")
     public ResponseEntity<TeamDto> getTeamById(@PathVariable UUID id) {
-        Team searchedTeam = teamService.getTeamById(id);
-        TeamDto searchedTeamDto = teamMapper.toDto(searchedTeam);
-        return new ResponseEntity<>(searchedTeamDto, HttpStatus.OK);
+        TeamDto searchedTeam = teamService.getTeamById(id);
+        return new ResponseEntity<>(searchedTeam, HttpStatus.OK);
     }
 
     @DeleteMapping(path = "/{id}")
@@ -59,15 +56,13 @@ public class TeamController {
 
     @PostMapping(path = "/{teamid}/members/{memberid}")
     public ResponseEntity<List<UserDto>> addMember(@PathVariable UUID teamid, @PathVariable UUID memberid) {
-        List<User> updatedMemberList = teamService.addMember(teamid, memberid);
-        List<UserDto> mappedUpdatedMemberList = userMapper.toDtoList(updatedMemberList);
-        return new ResponseEntity<>(mappedUpdatedMemberList, HttpStatus.OK);
+        List<UserDto> updatedMemberList = teamService.addMember(teamid, memberid);
+        return new ResponseEntity<>(updatedMemberList, HttpStatus.OK);
     }
 
     @DeleteMapping(path = "/{teamid}/members/{memberid}")
     public ResponseEntity<List<UserDto>> deleteMember(@PathVariable UUID teamid, @PathVariable UUID memberid, Principal principal) {
-        List<User> updatedMemberList = teamService.deleteMember(teamid, memberid, principal.getName());
-        List<UserDto> mappedUpdatedMemberList = userMapper.toDtoList(updatedMemberList);
-        return new ResponseEntity<>(mappedUpdatedMemberList, HttpStatus.OK);
+        List<UserDto> updatedMemberList = teamService.deleteMember(teamid, memberid, principal.getName());
+        return new ResponseEntity<>(updatedMemberList, HttpStatus.OK);
     }
 }

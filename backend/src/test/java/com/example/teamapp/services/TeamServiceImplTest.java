@@ -1,8 +1,12 @@
 package com.example.teamapp.services;
 
+import com.example.teamapp.teams.domain.TeamMapper;
+import com.example.teamapp.teams.domain.dtos.TeamDto;
 import com.example.teamapp.teams.domain.entity.Team;
 import com.example.teamapp.teams.repository.TeamRepository;
 import com.example.teamapp.teams.services.impl.TeamServiceImpl;
+import com.example.teamapp.user.domain.UserMapper;
+import com.example.teamapp.user.domain.dtos.UserDto;
 import com.example.teamapp.user.domain.entity.User;
 import com.example.teamapp.user.repository.UserRepository;
 import jakarta.persistence.EntityExistsException;
@@ -35,20 +39,29 @@ public class TeamServiceImplTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private TeamMapper teamMapper;
+
+    @Mock
+    private UserMapper userMapper;
+
     @InjectMocks
     private TeamServiceImpl teamService;
 
     @Test
     void saveTeam_ShouldReturnSavedTeam_WhenNoTeamExist() {
         User user = createTestUser();
+        UserDto userDto = createTestUserDto();
         Team testTeam = createTestTeam(user);
+        TeamDto testTeamDto = createTestTeamDto(userDto);
 
         when(teamRepository.existsByName(testTeam.getName())).thenReturn(false);
         when(teamRepository.save(testTeam)).thenReturn(testTeam);
+        when(teamMapper.toDto(testTeam)).thenReturn(testTeamDto);
 
-        Team result = teamService.saveTeam(testTeam);
+        TeamDto result = teamService.saveTeam(testTeam);
 
-        assertEquals(result, testTeam);
+        assertEquals(result, testTeamDto);
 
         verify(teamRepository, times(1)).existsByName(testTeam.getName());
         verify(teamRepository, times(1)).save(testTeam);
@@ -75,15 +88,24 @@ public class TeamServiceImplTest {
         User user = createTestUser();
         Team testTeam = createTestTeam(user);
         Team testTeam2 = createTestTeam(user);
+
+        UserDto userDto = createTestUserDto();
+        TeamDto testTeamDto = createTestTeamDto(userDto);
+        TeamDto testTeamDto2 = createTestTeamDto(userDto);
+
         Pageable pageable = createPageable();
         List<Team> listOfTeams = List.of(testTeam, testTeam2);
         Page<Team> pageOfTeams = new PageImpl<>(listOfTeams, pageable, 2);
 
+        List<TeamDto> listOfTeamsDto = List.of(testTeamDto, testTeamDto2);
+        Page<TeamDto> pageOfTeamsDto = new PageImpl<>(listOfTeamsDto, pageable, 2);
+
         when(teamRepository.findAll(pageable)).thenReturn(pageOfTeams);
+        when(teamMapper.toDto(pageOfTeams)).thenReturn(pageOfTeamsDto);
 
-        Page<Team> result = teamService.getAllTeams(pageable);
+        Page<TeamDto> result = teamService.getAllTeams(pageable);
 
-        assertEquals(result.getContent(), listOfTeams);
+        assertEquals(result.getContent(), listOfTeamsDto);
 
         verify(teamRepository, times(1)).findAll(pageable);
     }
@@ -93,11 +115,15 @@ public class TeamServiceImplTest {
         User user = createTestUser();
         Team testTeam = createTestTeam(user);
 
+        UserDto testUserDto = createTestUserDto();
+        TeamDto testTeamDto = createTestTeamDto(testUserDto);
+
         when(teamRepository.findById(testTeam.getId())).thenReturn(Optional.of(testTeam));
+        when(teamMapper.toDto(testTeam)).thenReturn(testTeamDto);
 
-        Team result = teamService.getTeamById(testTeam.getId());
+        TeamDto result = teamService.getTeamById(testTeam.getId());
 
-        assertEquals(result, testTeam);
+        assertEquals(result, testTeamDto);
 
         verify(teamRepository, times(1)).findById(testTeam.getId());
     }
@@ -121,12 +147,17 @@ public class TeamServiceImplTest {
         Team testTeam = createTestTeam(user);
         List<User> listOfMembers = List.of(user, user2);
 
+        UserDto userDto = createTestUserDto();
+        UserDto userDto2 = createTestUserDto();
+        List<UserDto> listOfDtoMembers = List.of(userDto, userDto2);
+
         when(teamRepository.findById(testTeam.getId())).thenReturn(Optional.of(testTeam));
         when(userRepository.findById(user2.getId())).thenReturn(Optional.of(user2));
+        when(userMapper.toDtoList(listOfMembers)).thenReturn(listOfDtoMembers);
 
-        List<User> result = teamService.addMember(testTeam.getId(), user2.getId());
+        List<UserDto> result = teamService.addMember(testTeam.getId(), user2.getId());
 
-        assertEquals(listOfMembers, result);
+        assertEquals(listOfDtoMembers, result);
 
         verify(teamRepository, times(1)).findById(testTeam.getId());
         verify(userRepository, times(1)).findById(user2.getId());
@@ -169,13 +200,18 @@ public class TeamServiceImplTest {
         testTeam.getMembers().add(user2);
         List<User> listOfMembers = List.of(user);
 
+        UserDto userDto = createTestUserDto();
+        UserDto userDto2 = createTestUserDto();
+        List<UserDto> listOfDtoMembers = List.of(userDto, userDto2);
+
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         when(teamRepository.findById(testTeam.getId())).thenReturn(Optional.of(testTeam));
         when(userRepository.findById(user2.getId())).thenReturn(Optional.of(user2));
+        when(userMapper.toDtoList(listOfMembers)).thenReturn(listOfDtoMembers);
 
-        List<User> result = teamService.deleteMember(testTeam.getId(), user2.getId(), user.getEmail());
+        List<UserDto> result = teamService.deleteMember(testTeam.getId(), user2.getId(), user.getEmail());
 
-        assertEquals(listOfMembers, result);
+        assertEquals(listOfDtoMembers, result);
 
         verify(userRepository, times(1)).findByEmail(user.getEmail());
         verify(teamRepository, times(1)).findById(testTeam.getId());
