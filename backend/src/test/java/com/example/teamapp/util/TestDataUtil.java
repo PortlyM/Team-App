@@ -3,6 +3,8 @@ package com.example.teamapp.util;
 import com.example.teamapp.tasks.domain.TaskStatus;
 import com.example.teamapp.tasks.domain.dtos.CreateTaskRequest;
 import com.example.teamapp.tasks.domain.dtos.CreateTodoListRequest;
+import com.example.teamapp.tasks.domain.dtos.TaskDto;
+import com.example.teamapp.tasks.domain.dtos.TodoListDto;
 import com.example.teamapp.tasks.domain.enitities.Task;
 import com.example.teamapp.tasks.domain.enitities.TodoList;
 import com.example.teamapp.teams.domain.dtos.TeamDto;
@@ -165,6 +167,24 @@ public class TestDataUtil {
         return todoList;
     }
 
+    //TodoListDto
+    public static TodoListDto createTestTodoListDto(UUID teamId) {
+        return createTestTodoListDto("Test TodoList", teamId);
+    }
+
+    public static TodoListDto createTestTodoListDto(String name, UUID teamId) {
+        return createTestTodoListDto(UUID.randomUUID(), name, teamId);
+    }
+
+    public static TodoListDto createTestTodoListDto(UUID id, String name, UUID teamId) {
+        return TodoListDto.builder()
+                .id(id)
+                .name(name)
+                .teamId(teamId)
+                .tasks(new ArrayList<>())
+                .build();
+    }
+
     //Create todo list request
     public static CreateTodoListRequest createRequestTodoList() {
         return createRequestTodoList("TestTodoList");
@@ -206,6 +226,24 @@ public class TestDataUtil {
         }
 
         return task;
+    }
+
+    //TaskDto
+    public static TaskDto createTestTaskDto(UUID todoListId) {
+        return createTestTaskDto("Do something awesome", TaskStatus.NOT_STARTED, todoListId);
+    }
+
+    public static TaskDto createTestTaskDto(String content, TaskStatus status, UUID todoListId) {
+        return createTestTaskDto(UUID.randomUUID(), content, status, todoListId);
+    }
+
+    public static TaskDto createTestTaskDto(UUID id, String content, TaskStatus status, UUID todoListId) {
+        return TaskDto.builder()
+                .id(id)
+                .content(content)
+                .status(status)
+                .todoListId(todoListId)
+                .build();
     }
 
     //Create task request

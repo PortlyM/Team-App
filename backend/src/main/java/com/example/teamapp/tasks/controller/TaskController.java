@@ -25,10 +25,8 @@ public class TaskController {
     @PostMapping
     public ResponseEntity<TaskDto> createTask(@RequestBody CreateTaskRequest createTaskRequest) {
         UUID listId = createTaskRequest.getTodoListId();
-        Task taskEntity = taskMapper.toEntity(createTaskRequest);
-        Task createdTaskEntity = taskService.createTask(taskEntity, listId);
-        TaskDto mappedCreatedTask = taskMapper.toDto(createdTaskEntity);
-        return new ResponseEntity<>(mappedCreatedTask, HttpStatus.CREATED);
+        TaskDto createdTask = taskService.createTask(createTaskRequest, listId);
+        return new ResponseEntity<>(createdTask, HttpStatus.CREATED);
     }
 
     @PatchMapping(path = "/{taskid}")

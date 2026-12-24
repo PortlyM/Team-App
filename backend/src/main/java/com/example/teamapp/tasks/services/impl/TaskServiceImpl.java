@@ -1,5 +1,8 @@
 package com.example.teamapp.tasks.services.impl;
 
+import com.example.teamapp.tasks.domain.TaskMapper;
+import com.example.teamapp.tasks.domain.dtos.CreateTaskRequest;
+import com.example.teamapp.tasks.domain.dtos.TaskDto;
 import com.example.teamapp.tasks.domain.dtos.UpdateTaskStatus;
 import com.example.teamapp.tasks.domain.enitities.Task;
 import com.example.teamapp.tasks.domain.enitities.TodoList;
@@ -20,16 +23,19 @@ public class TaskServiceImpl implements TaskService {
 
     private final TaskRepository taskRepository;
     private final TodoListRepository todoListRepository;
+    private final TaskMapper taskMapper;
 
     @Override
     @Transactional
-    public Task createTask(Task task, UUID listId) {
+    public TaskDto createTask(CreateTaskRequest createTaskRequest, UUID listId) {
+        Task task = taskMapper.toEntity(createTaskRequest);
         TodoList todoList = todoListRepository.findById(listId)
                     .orElseThrow(() -> new EntityNotFoundException("List with id " + listId + " not found"));
         task.setList(todoList);
 
         if (!taskRepository.existsByContent(task.getContent())) {
-            return taskRepository.save(task);
+            Task savedTask = taskRepository.save(task);
+            return taskMapper.toDto(savedTask);
         }
         throw new EntityExistsException("Task " + task.getContent() + " already exists");
     }

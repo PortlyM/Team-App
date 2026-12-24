@@ -1,13 +1,20 @@
 package com.example.teamapp.services;
 
+import com.example.teamapp.tasks.domain.TaskMapper;
 import com.example.teamapp.tasks.domain.TaskStatus;
+import com.example.teamapp.tasks.domain.dtos.CreateTaskRequest;
+import com.example.teamapp.tasks.domain.dtos.TaskDto;
+import com.example.teamapp.tasks.domain.dtos.TodoListDto;
 import com.example.teamapp.tasks.domain.dtos.UpdateTaskStatus;
 import com.example.teamapp.tasks.domain.enitities.Task;
 import com.example.teamapp.tasks.domain.enitities.TodoList;
 import com.example.teamapp.tasks.repository.TaskRepository;
 import com.example.teamapp.tasks.repository.TodoListRepository;
 import com.example.teamapp.tasks.services.impl.TaskServiceImpl;
+import com.example.teamapp.teams.domain.dtos.CreateTeamRequest;
+import com.example.teamapp.teams.domain.dtos.TeamDto;
 import com.example.teamapp.teams.domain.entity.Team;
+import com.example.teamapp.user.domain.dtos.UserDto;
 import com.example.teamapp.user.domain.entity.User;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
@@ -34,6 +41,9 @@ public class TaskServiceImplTest {
     @Mock
     private TodoListRepository todoListRepository;
 
+    @Mock
+    private TaskMapper taskMapper;
+
     @InjectMocks
     private TaskServiceImpl taskService;
 
@@ -44,13 +54,21 @@ public class TaskServiceImplTest {
         TodoList todoList = createTestTodoList(testTeam);
         Task task = createTestTask(todoList);
 
+        UserDto testUserDto = createTestUserDto();
+        TeamDto testTeamDto = createTestTeamDto(testUserDto);
+        TodoListDto testTodoListDto = createTestTodoListDto(testTeamDto.getId());
+        CreateTaskRequest testTaskRequest = createTestTaskRequest(testTodoListDto.getId());
+        TaskDto taskDto = createTestTaskDto(testTodoListDto.getId());
+
+        when(taskMapper.toEntity(testTaskRequest)).thenReturn(task);
         when(todoListRepository.findById(todoList.getId())).thenReturn(Optional.of(todoList));
         when(taskRepository.existsByContent(task.getContent())).thenReturn(false);
         when(taskRepository.save(task)).thenReturn(task);
+        when(taskMapper.toDto(task)).thenReturn(taskDto);
 
-        Task result = taskService.createTask(task, todoList.getId());
+        TaskDto result = taskService.createTask(testTaskRequest, todoList.getId());
 
-        assertEquals(task, result);
+        assertEquals(taskDto, result);
 
         verify(todoListRepository, times(1)).findById(todoList.getId());
         verify(taskRepository, times(1)).existsByContent(task.getContent());
@@ -64,12 +82,18 @@ public class TaskServiceImplTest {
         TodoList todoList = createTestTodoList(testTeam);
         Task task = createTestTask(todoList);
 
+        UserDto testUserDto = createTestUserDto();
+        TeamDto testTeamDto = createTestTeamDto(testUserDto);
+        TodoListDto testTodoListDto = createTestTodoListDto(testTeamDto.getId());
+        CreateTaskRequest testTaskRequest = createTestTaskRequest(testTodoListDto.getId());
+
+        when(taskMapper.toEntity(testTaskRequest)).thenReturn(task);
         when(todoListRepository.findById(todoList.getId())).thenReturn(Optional.of(todoList));
         when(taskRepository.existsByContent(task.getContent())).thenReturn(true);
 
         EntityExistsException exception = assertThrows(
                 EntityExistsException.class,
-                () -> taskService.createTask(task, todoList.getId())
+                () -> taskService.createTask(testTaskRequest, todoList.getId())
         );
 
         assertEquals("Task " + task.getContent() + " already exists", exception.getMessage());
@@ -80,18 +104,18 @@ public class TaskServiceImplTest {
     @Test
     void createTask_ShouldThrowException_WhenListNotExist() {
         UUID listId = UUID.randomUUID();
-        Task task = createTestTask(null);
+        CreateTaskRequest testTaskRequest = createTestTaskRequest(listId);
 
         when(todoListRepository.findById(listId)).thenReturn(Optional.empty());
 
         EntityNotFoundException exception = assertThrows(
                 EntityNotFoundException.class,
-                () -> taskService.createTask(task, listId)
+                () -> taskService.createTask(testTaskRequest, listId)
         );
 
         assertEquals("List with id " + listId + " not found", exception.getMessage());
 
-        verify(taskRepository, never()).existsByContent(task.getContent());
+        verify(taskRepository, never()).existsByContent(testTaskRequest.getContent());
     }
 
     @Test
