@@ -1,6 +1,7 @@
 package com.example.teamapp.services;
 
 import com.example.teamapp.teams.domain.TeamMapper;
+import com.example.teamapp.teams.domain.dtos.CreateTeamRequest;
 import com.example.teamapp.teams.domain.dtos.TeamDto;
 import com.example.teamapp.teams.domain.entity.Team;
 import com.example.teamapp.teams.repository.TeamRepository;
@@ -55,11 +56,14 @@ public class TeamServiceImplTest {
         Team testTeam = createTestTeam(user);
         TeamDto testTeamDto = createTestTeamDto(userDto);
 
+        CreateTeamRequest createTeamRequest = createTeamRequest();
+
+        when(teamMapper.toEntity(createTeamRequest)).thenReturn(testTeam);
         when(teamRepository.existsByName(testTeam.getName())).thenReturn(false);
         when(teamRepository.save(testTeam)).thenReturn(testTeam);
         when(teamMapper.toDto(testTeam)).thenReturn(testTeamDto);
 
-        TeamDto result = teamService.saveTeam(testTeam);
+        TeamDto result = teamService.saveTeam(createTeamRequest);
 
         assertEquals(result, testTeamDto);
 
@@ -71,12 +75,14 @@ public class TeamServiceImplTest {
     void saveTeam_ShouldThrowException_WhenTeamWithNameExists() {
         User user = createTestUser();
         Team testTeam = createTestTeam(user);
+        CreateTeamRequest createTeamRequest = createTeamRequest();
 
+        when(teamMapper.toEntity(createTeamRequest)).thenReturn(testTeam);
         when(teamRepository.existsByName(testTeam.getName())).thenReturn(true);
 
         EntityExistsException exception = assertThrows(
                 EntityExistsException.class,
-                () -> teamService.saveTeam(testTeam)
+                () -> teamService.saveTeam(createTeamRequest)
         );
 
         assertEquals(exception.getMessage(), "This team already exists");

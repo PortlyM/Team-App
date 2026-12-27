@@ -19,7 +19,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TaskController {
 
-    private final TaskMapper taskMapper;
     private final TaskService taskService;
 
     @PostMapping

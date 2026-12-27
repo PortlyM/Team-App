@@ -26,13 +26,10 @@ import java.util.UUID;
 public class TeamController {
 
     private final TeamService teamService;
-    private final TeamMapper teamMapper;
-    private final UserMapper userMapper;
 
     @PostMapping
     public ResponseEntity<TeamDto> createTeam(@Valid @RequestBody CreateTeamRequest createTeamRequest) {
-        Team mappedTeamRequest = teamMapper.toEntity(createTeamRequest);
-        TeamDto savedTeam = teamService.saveTeam(mappedTeamRequest);
+        TeamDto savedTeam = teamService.saveTeam(createTeamRequest);
         return new ResponseEntity<>(savedTeam, HttpStatus.CREATED);
     }
 

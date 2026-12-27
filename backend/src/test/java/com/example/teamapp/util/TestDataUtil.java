@@ -7,6 +7,7 @@ import com.example.teamapp.tasks.domain.dtos.TaskDto;
 import com.example.teamapp.tasks.domain.dtos.TodoListDto;
 import com.example.teamapp.tasks.domain.enitities.Task;
 import com.example.teamapp.tasks.domain.enitities.TodoList;
+import com.example.teamapp.teams.domain.dtos.CreateTeamRequest;
 import com.example.teamapp.teams.domain.dtos.TeamDto;
 import com.example.teamapp.teams.domain.entity.Team;
 import com.example.teamapp.user.domain.dtos.RegisterUserRequest;
@@ -131,6 +132,17 @@ public class TestDataUtil {
                 .leader(leader)
                 .todoLists(new ArrayList<>())
                 .members(leader != null ? new ArrayList<>(List.of(leader)) : new ArrayList<>())
+                .build();
+    }
+
+    //Create team request
+    public static CreateTeamRequest createTeamRequest() {
+        return createTeamRequest("Test Team");
+    }
+
+    public static CreateTeamRequest createTeamRequest(String name) {
+        return CreateTeamRequest.builder()
+                .name(name)
                 .build();
     }
 

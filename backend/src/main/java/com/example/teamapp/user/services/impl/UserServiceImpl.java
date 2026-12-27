@@ -9,6 +9,10 @@ import com.example.teamapp.user.services.UserService;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,6 +31,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    @Caching(put = @CachePut(value = "users", key = "#result.id"), evict = @CacheEvict(value = "usersCount", allEntries = true))
     public UserDto registerUser(RegisterUserRequest registerUserRequest) {
         User requestedRegister = userMapper.toEntity(registerUserRequest);
         requestedRegister.setPassword(passwordEncoder.encode(registerUserRequest.getPassword()));
@@ -43,11 +48,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Cacheable(value = "usersCount", key = "'total'")
     public long getTotalNumberOfUsers() {
         return userRepository.count();
     }
 
     @Override
+    @Cacheable(value = "users", key = "#userId")
     public UserDto getUser(UUID userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User with id " + userId + " does not exist"));
@@ -61,6 +68,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Caching(evict = { @CacheEvict(value = "users", key = "#userId"), @CacheEvict(value = "usersCount", allEntries = true), @CacheEvict(value = "teams", allEntries = true) })
     public void deleteUser(UUID userId) {
         userRepository.deleteById(userId);
     }

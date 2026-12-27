@@ -11,6 +11,9 @@ import com.example.teamapp.teams.repository.TeamRepository;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +30,7 @@ public class TodoListServiceImpl implements TodoListService {
 
     @Override
     @Transactional
+    @Caching(evict = { @CacheEvict(value = "todoLists", key = "#teamId"), @CacheEvict(value = "teams", key = "#teamId") })
     public TodoListDto createTodoList(UUID teamId, CreateTodoListRequest createTodoListRequest) {
         TodoList createTodoListEntity = todoListMapper.toEntity(createTodoListRequest);
         Team team = teamRepository.findById(teamId)
@@ -41,11 +45,13 @@ public class TodoListServiceImpl implements TodoListService {
     }
 
     @Override
+    @Caching(evict = { @CacheEvict(value = "todoLists", allEntries = true), @CacheEvict(value = "teams", allEntries = true), @CacheEvict(value = "tasks", allEntries = true) })
     public void deleteTodoListById(UUID listId) {
         todoListRepository.deleteById(listId);
     }
 
     @Override
+    @Cacheable(value = "todoLists", key = "#teamId")
     public List<TodoListDto> getAllLists(UUID teamId) {
         List<TodoList> foundTodoList = todoListRepository.findAllByTeam_Id(teamId);
         return todoListMapper.toDtoList(foundTodoList);

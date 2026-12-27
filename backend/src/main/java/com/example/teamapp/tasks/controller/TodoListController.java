@@ -19,7 +19,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TodoListController {
 
-    private final TodoListMapper todoListMapper;
     private final TodoListService todoListService;
 
     @PostMapping(path = "/{teamid}")

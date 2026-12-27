@@ -1,5 +1,6 @@
 package com.example.teamapp.teams.services;
 
+import com.example.teamapp.teams.domain.dtos.CreateTeamRequest;
 import com.example.teamapp.teams.domain.dtos.TeamDto;
 import com.example.teamapp.teams.domain.entity.Team;
 import com.example.teamapp.user.domain.dtos.UserDto;
@@ -11,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface TeamService {
-    TeamDto saveTeam(Team team);
+    TeamDto saveTeam(CreateTeamRequest createTeamRequest);
     Page<TeamDto> getAllTeams(Pageable pageable);
     TeamDto getTeamById(UUID teamId);
     void deleteTeamById(UUID teamId);

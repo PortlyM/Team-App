@@ -12,6 +12,10 @@ import com.example.teamapp.tasks.services.TaskService;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +31,7 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     @Transactional
+    @Caching(put = @CachePut(value = "tasks", key = "#result.id"), evict = { @CacheEvict(value = "todoLists", allEntries = true), @CacheEvict(value = "teams", allEntries = true) })
     public TaskDto createTask(CreateTaskRequest createTaskRequest, UUID listId) {
         Task task = taskMapper.toEntity(createTaskRequest);
         TodoList todoList = todoListRepository.findById(listId)
@@ -41,6 +46,7 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @Caching(put = @CachePut(value = "tasks", key = "#taskId"), evict = { @CacheEvict(value = "todoLists", allEntries = true), @CacheEvict(value = "teams", allEntries = true) })
     public TaskDto updateTaskStatus(UUID taskId, UpdateTaskStatus updateTaskStatus) {
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new EntityNotFoundException("Task with id " + taskId + " not found"));
         task.setStatus(updateTaskStatus.getStatus());
@@ -49,11 +55,13 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @Caching(evict = { @CacheEvict(value = "tasks", key = "#taskId"), @CacheEvict(value = "todoLists", allEntries = true), @CacheEvict(value = "teams", allEntries = true) })
     public void deleteTask(UUID taskId) {
         taskRepository.deleteById(taskId);
     }
 
     @Override
+    @Cacheable(value = "tasks", key = "#taskId")
     public TaskDto getTask(UUID taskId) {
         Task foundTask = taskRepository.findById(taskId)
                 .orElseThrow(() -> new EntityNotFoundException("Task with id " + taskId + " not found"));
