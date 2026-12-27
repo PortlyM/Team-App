@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface TaskService {
     TaskDto createTask(CreateTaskRequest createTaskRequest, UUID listId);
-    Task updateTaskStatus(UUID taskId, UpdateTaskStatus updateTaskStatus);
+    TaskDto updateTaskStatus(UUID taskId, UpdateTaskStatus updateTaskStatus);
     void deleteTask(UUID taskId);
-    Task getTask(UUID taskId);
+    TaskDto getTask(UUID taskId);
 }

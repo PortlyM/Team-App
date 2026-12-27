@@ -31,9 +31,8 @@ public class TaskController {
 
     @PatchMapping(path = "/{taskid}")
     public ResponseEntity<TaskDto> updateTask(@PathVariable UUID taskid, @RequestBody UpdateTaskStatus updateTaskStatus) {
-        Task updatedTask = taskService.updateTaskStatus(taskid, updateTaskStatus);
-        TaskDto mappedUpdatedTask = taskMapper.toDto(updatedTask);
-        return new ResponseEntity<>(mappedUpdatedTask, HttpStatus.OK);
+        TaskDto updatedTask = taskService.updateTaskStatus(taskid, updateTaskStatus);
+        return new ResponseEntity<>(updatedTask, HttpStatus.OK);
     }
 
     @DeleteMapping(path = "/{taskid}")
@@ -44,9 +43,8 @@ public class TaskController {
 
     @GetMapping(path = "/{taskid}")
     public ResponseEntity<TaskDto> getTask(@PathVariable UUID taskid) {
-        Task task = taskService.getTask(taskid);
-        TaskDto mappedTask = taskMapper.toDto(task);
-        return new ResponseEntity<>(mappedTask, HttpStatus.OK);
+        TaskDto task = taskService.getTask(taskid);
+        return new ResponseEntity<>(task, HttpStatus.OK);
     }
 
 }

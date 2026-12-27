@@ -123,13 +123,16 @@ public class TaskServiceImplTest {
         Task task = createTestTask(null);
         UpdateTaskStatus updateTaskStatus = new UpdateTaskStatus(TaskStatus.COMPLETED);
         task.setStatus(TaskStatus.COMPLETED);
+        TaskDto taskDto = createTestTaskDto(null);
+        taskDto.setStatus(TaskStatus.COMPLETED);
 
         when(taskRepository.findById(task.getId())).thenReturn(Optional.of(task));
         when(taskRepository.save(task)).thenReturn(task);
+        when(taskMapper.toDto(task)).thenReturn(taskDto);
 
-        Task result = taskService.updateTaskStatus(task.getId(), updateTaskStatus);
+        TaskDto result = taskService.updateTaskStatus(task.getId(), updateTaskStatus);
 
-        assertEquals(task.getStatus(), result.getStatus());
+        assertEquals(taskDto.getStatus(), result.getStatus());
 
         verify(taskRepository, times(1)).findById(task.getId());
         verify(taskRepository, times(1)).save(task);
@@ -153,12 +156,14 @@ public class TaskServiceImplTest {
     @Test
     void getTask_ShouldReturnTask() {
         Task task = createTestTask(null);
+        TaskDto taskDto = createTestTaskDto(null);
 
         when(taskRepository.findById(task.getId())).thenReturn(Optional.of(task));
+        when(taskMapper.toDto(task)).thenReturn(taskDto);
 
-        Task result = taskService.getTask(task.getId());
+        TaskDto result = taskService.getTask(task.getId());
 
-        assertEquals(task, result);
+        assertEquals(taskDto, result);
 
         verify(taskRepository, times(1)).findById(task.getId());
     }

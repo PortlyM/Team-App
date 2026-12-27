@@ -41,10 +41,11 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public Task updateTaskStatus(UUID taskId, UpdateTaskStatus updateTaskStatus) {
+    public TaskDto updateTaskStatus(UUID taskId, UpdateTaskStatus updateTaskStatus) {
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new EntityNotFoundException("Task with id " + taskId + " not found"));
         task.setStatus(updateTaskStatus.getStatus());
-        return taskRepository.save(task);
+        Task savedTask = taskRepository.save(task);
+        return taskMapper.toDto(savedTask);
     }
 
     @Override
@@ -53,8 +54,9 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public Task getTask(UUID taskId) {
-        return taskRepository.findById(taskId)
+    public TaskDto getTask(UUID taskId) {
+        Task foundTask = taskRepository.findById(taskId)
                 .orElseThrow(() -> new EntityNotFoundException("Task with id " + taskId + " not found"));
+        return taskMapper.toDto(foundTask);
     }
 }
