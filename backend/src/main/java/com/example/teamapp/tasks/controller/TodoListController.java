@@ -24,10 +24,8 @@ public class TodoListController {
 
     @PostMapping(path = "/{teamid}")
     public ResponseEntity<TodoListDto> createTodoList(@PathVariable UUID teamid, @Valid @RequestBody CreateTodoListRequest todoListRequest) {
-        TodoList todoListRequestEntity = todoListMapper.toEntity(todoListRequest);
-        TodoList createdTodoList = todoListService.createTodoList(teamid, todoListRequestEntity);
-        TodoListDto mappedCreatedTodoList = todoListMapper.toDto(createdTodoList);
-        return new ResponseEntity<>(mappedCreatedTodoList, HttpStatus.CREATED);
+        TodoListDto createdTodoList = todoListService.createTodoList(teamid, todoListRequest);
+        return new ResponseEntity<>(createdTodoList, HttpStatus.CREATED);
     }
 
     @DeleteMapping(path = "/{listid}")
@@ -38,8 +36,7 @@ public class TodoListController {
 
     @GetMapping(path = "/team/{teamid}")
     public ResponseEntity<List<TodoListDto>> getAllLists(@PathVariable UUID teamid) {
-        List<TodoList> todoListsEntities = todoListService.getAllLists(teamid);
-        List<TodoListDto> todoListsDtos = todoListMapper.toDtoList(todoListsEntities);
-        return new ResponseEntity<>(todoListsDtos, HttpStatus.OK);
+        List<TodoListDto> todoLists = todoListService.getAllLists(teamid);
+        return new ResponseEntity<>(todoLists, HttpStatus.OK);
     }
 }

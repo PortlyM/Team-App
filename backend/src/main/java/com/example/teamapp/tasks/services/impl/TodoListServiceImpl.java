@@ -1,5 +1,8 @@
 package com.example.teamapp.tasks.services.impl;
 
+import com.example.teamapp.tasks.domain.TodoListMapper;
+import com.example.teamapp.tasks.domain.dtos.CreateTodoListRequest;
+import com.example.teamapp.tasks.domain.dtos.TodoListDto;
 import com.example.teamapp.tasks.domain.enitities.TodoList;
 import com.example.teamapp.tasks.repository.TodoListRepository;
 import com.example.teamapp.tasks.services.TodoListService;
@@ -20,18 +23,21 @@ public class TodoListServiceImpl implements TodoListService {
 
     private final TodoListRepository todoListRepository;
     private final TeamRepository teamRepository;
+    private final TodoListMapper todoListMapper;
 
     @Override
     @Transactional
-    public TodoList createTodoList(UUID teamId, TodoList todoList) {
+    public TodoListDto createTodoList(UUID teamId, CreateTodoListRequest createTodoListRequest) {
+        TodoList createTodoListEntity = todoListMapper.toEntity(createTodoListRequest);
         Team team = teamRepository.findById(teamId)
                 .orElseThrow(() -> new EntityNotFoundException("Team with id " + teamId + " does not exist"));
-        todoList.setTeam(team);
+        createTodoListEntity.setTeam(team);
 
-        if (!todoListRepository.existsByName(todoList.getName())) {
-            return todoListRepository.save(todoList);
+        if (!todoListRepository.existsByName(createTodoListEntity.getName())) {
+            TodoList savedTodoList = todoListRepository.save(createTodoListEntity);
+            return todoListMapper.toDto(savedTodoList);
         }
-        throw new EntityExistsException("Todo list with name " + todoList.getName() + " already exists");
+        throw new EntityExistsException("Todo list with name " + createTodoListEntity.getName() + " already exists");
     }
 
     @Override
@@ -40,7 +46,8 @@ public class TodoListServiceImpl implements TodoListService {
     }
 
     @Override
-    public List<TodoList> getAllLists(UUID teamId) {
-        return todoListRepository.findAllByTeam_Id(teamId);
+    public List<TodoListDto> getAllLists(UUID teamId) {
+        List<TodoList> foundTodoList = todoListRepository.findAllByTeam_Id(teamId);
+        return todoListMapper.toDtoList(foundTodoList);
     }
 }

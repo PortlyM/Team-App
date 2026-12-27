@@ -187,7 +187,7 @@ public class TestDataUtil {
 
     //Create todo list request
     public static CreateTodoListRequest createRequestTodoList() {
-        return createRequestTodoList("TestTodoList");
+        return createRequestTodoList("Test TodoList");
     }
 
     public static CreateTodoListRequest createRequestTodoList(String name) {
