@@ -2,12 +2,22 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
+const getApiUrl = () =>
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://localhost:8080/api/v1';
+
+const isSecureCookie = () =>
+    process.env.COOKIE_SECURE
+        ? process.env.COOKIE_SECURE === 'true'
+        : process.env.NODE_ENV === 'production';
+
 export async function registerAction(formData: FormData) {
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
+    const apiUrl = getApiUrl();
 
     const res = await fetch(`${apiUrl}/users/register`, {
         method: 'POST',
@@ -29,7 +39,7 @@ export async function loginAction(formData: FormData) {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
+    const apiUrl = getApiUrl();
 
     const res = await fetch(`${apiUrl}/users/login`, {
         method: 'POST',
@@ -52,7 +62,7 @@ export async function loginAction(formData: FormData) {
         name: 'session_token',
         value: data.token,
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: isSecureCookie(),
         path: '/',
         maxAge: data.expiresIn / 1000 // expiresIn is usually in ms
     });
@@ -61,7 +71,7 @@ export async function loginAction(formData: FormData) {
         name: 'refresh_token',
         value: data.refreshToken,
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: isSecureCookie(),
         path: '/',
         maxAge: data.expiresIn / 1000 * 30 // Assuming refresh token lives longer
     });
@@ -71,7 +81,7 @@ export async function loginAction(formData: FormData) {
             name: 'user_id',
             value: data.userId,
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: isSecureCookie(),
             path: '/',
             maxAge: data.expiresIn / 1000 * 30
         });

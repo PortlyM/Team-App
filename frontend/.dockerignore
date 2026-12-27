@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.env*
+.git
+.gitignore
+.idea
+.DS_Store
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yml
+npm-debug.log*
+tsconfig.tsbuildinfo

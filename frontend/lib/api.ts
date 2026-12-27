@@ -73,7 +73,15 @@ function normalizePageResponse<T>(raw: RawSpringPage<T>, fallbackPage: number, f
     };
 }
 
-const getApiUrl = () => process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
+const getApiUrl = () =>
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://localhost:8080/api/v1';
+
+const isSecureCookie = () =>
+    process.env.COOKIE_SECURE
+        ? process.env.COOKIE_SECURE === 'true'
+        : process.env.NODE_ENV === 'production';
 
 async function refreshAccessToken(refreshToken: string) {
     const res = await fetch(`${getApiUrl()}/users/refresh`, {
@@ -119,7 +127,7 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}) {
                 name: 'session_token',
                 value: data.token,
                 httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
+                secure: isSecureCookie(),
                 path: '/',
                 maxAge: data.expiresIn / 1000
             });
@@ -128,7 +136,7 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}) {
                 name: 'refresh_token',
                 value: data.refreshToken,
                 httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
+                secure: isSecureCookie(),
                 path: '/',
                 maxAge: data.expiresIn / 1000 * 30
             });

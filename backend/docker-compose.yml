@@ -1,5 +1,3 @@
-version: '3.1'
-
 services:
   db:
     image: postgres
@@ -11,7 +9,7 @@ services:
       POSTGRES_DB: postgres_teamapp
   redis:
     image: redis:latest
-    container_name: redis_teamapp
+    container_name: redis_teamappApi
     ports:
       - "6379:6379"
     restart: "no"
